@@ -453,7 +453,49 @@
       object-fit: cover;
       display: block;
     }
+    /* TOMBOL BAGIKAN KE WHATSAPP */
+    .wa-share-box {
+      background: #ffffff;
+      border: 1px solid #dce4e0;
+      border-left: 4px solid #16a34a;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      color: #16221d;
+    }
 
+    .wa-share-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      color: #0f6b4c;
+    }
+
+    .wa-share-box p {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: #52635c;
+      line-height: 1.5;
+    }
+
+    .btn-wa-share {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-wa-share:hover {
+      background: #15803d;
+    }
   </style>
 
 </head>
@@ -851,6 +893,18 @@
     <!-- FOOTER & DISCLAIMER AMAN -->
   <footer id="disclaimer">
     <div class="footer-inner">
+            <div class="wa-share-box">
+        <h4>Bagikan Panduan Ini ke Keluarga atau Kerabat</h4>
+        <p>Bantu calon pengantin atau warga sekitar menyiapkan berkas lebih awal dari rumah.</p>
+        <a
+          class="btn-wa-share"
+          href="https://whatsapp.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Bagikan ke WhatsApp
+        </a>
+      </div>
       <div class="disclaimer-box">
         <strong>DISCLAIMER (PENYANGKALAN):</strong> Website InfoUmmat dikelola secara mandiri sebagai sarana literasi dan edukasi publik, serta <strong>bukan situs resmi Kementerian Agama atau Kantor Urusan Agama (KUA)</strong>. Seluruh ketentuan persyaratan, jadwal pelayanan, dan regulasi mengacu sepenuhnya pada peraturan perundang-undangan yang berlaku di kantor pelayanan resmi setempat.
       </div>
