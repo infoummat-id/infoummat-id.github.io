@@ -6,6 +6,109 @@
   <title>InfoUmmat — Catatan Mandiri Persiapan Berkas</title>
    <meta name="google-site-verification" content="X7nr6ERCfzfsI4mYVIHCUe6L-Zv-kq1aWjbH7sM_KJE" />
    <style>
+  :root {
+    --bg: #0b1116;
+    --hero: #0e2d25;
+    --card: #121a22;
+    --line: #22303c;
+    --text: #e6edf3;
+    --muted: #9fb0c0;
+    --emerald: #10b981;
+    --gold: #f59e0b;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.65 system-ui, -apple-system, sans-serif;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11, 17, 22, 0.94);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .topbar-inner, .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 60px;
+  }
+  .brand { font-weight: 800; letter-spacing: .4px; color: #fff; text-decoration: none; }
+  .nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; }
+  .nav a { color: var(--muted); text-decoration: none; }
+  .nav a:hover { color: #fff; }
+  .nav a.pill {
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, .45);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .hero {
+    background: linear-gradient(180deg, var(--hero), var(--bg));
+    border-bottom: 1px solid var(--line);
+    padding: 28px 0 24px;
+  }
+  .hero h1 { margin: 8px 0; font-size: clamp(24px, 3vw, 34px); line-height: 1.2; }
+  .hero p { margin: 0; max-width: 68ch; color: #c7d7d1; }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .menu-card, .panel, .note-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .menu-card {
+    display: block;
+    padding: 12px 14px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .menu-card:hover { border-color: var(--emerald); }
+  .menu-num { color: var(--emerald); font-weight: 800; font-size: 12px; display: block; margin-bottom: 4px; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(260px, .95fr);
+    gap: 20px;
+    padding: 22px 0 36px;
+    align-items: start;
+  }
+  .panel, .note-box { padding: 18px 20px; margin-bottom: 16px; }
+  .sidebar { position: sticky; top: 76px; }
+
+  .sec-title {
+    margin: 0 0 14px;
+    padding-left: 12px;
+    border-left: 3px solid var(--emerald);
+    font-size: 18px;
+  }
+  .note-box { border-left: 3px solid var(--gold); }
+  .muted { color: var(--muted); }
+
+  @media (max-width: 960px) {
+    .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+  }
+</style>
     :root {
       --bg: #f7f5f0;
       --surface: #ffffff;
