@@ -227,76 +227,149 @@
 </head>
 <body>
 
-  <div class="container">
-    <header class="top-bar">
-      <a href="index.html" class="brand">&larr; InfoUmmat</a>
-      <span class="badge-category">Jadwal Ibadah Harian</span>
-    </header>
+    <script>
+    (function () {
+      var API = "https://equran.id";
+      var elProv = document.getElementById("f-provinsi");
+      var elKota = document.getElementById("f-kabkota");
+      var elBulan = document.getElementById("f-bulan");
+      var elTahun = document.getElementById("f-tahun");
+      var elTbody = document.getElementById("tbody-jadwal");
+      var elJudul = document.getElementById("judul-jadwal");
+      var elSub = document.getElementById("subjudul-jadwal");
 
-    <main class="card-box">
-      <div class="header-flex">
-        <div>
-          <h1 id="judul-jadwal">Jadwal Salat Bulanan</h1>
-          <p id="subjudul-jadwal">Sumber Perhitungan Resmi: Kementerian Agama RI</p>
-        </div>
-        <button type="button" class="btn-print" onclick="window.print()">
-          Cetak / Simpan PDF
-        </button>
-      </div>
+      var now = new Date();
+      var hariList = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      var bulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
-      <!-- Pilihan Wilayah & Bulan -->
-      <div class="filter-grid">
-        <div class="filter-item">
-          <label for="f-provinsi">Provinsi</label>
-          <select id="f-provinsi"></select>
-        </div>
-        <div class="filter-item">
-          <label for="f-kabkota">Kabupaten / Kota</label>
-          <select id="f-kabkota"></select>
-        </div>
-        <div class="filter-item">
-          <label for="f-bulan">Bulan</label>
-          <select id="f-bulan"></select>
-        </div>
-        <div class="filter-item">
-          <label for="f-tahun">Tahun</label>
-          <select id="f-tahun"></select>
-        </div>
-      </div>
+      var savedProv = localStorage.getItem("infoummat_prov") || "Kalimantan Barat";
+      var savedKota = localStorage.getItem("infoummat_kota") || "Kab. Sambas";
 
-      <!-- Tabel Jadwal 1 Bulan -->
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Hari, Tanggal</th>
-              <th>Imsak</th>
-              <th>Subuh</th>
-              <th>Terbit</th>
-              <th>Dhuha</th>
-              <th>Dzuhur</th>
-              <th>Ashar</th>
-              <th>Maghrib</th>
-              <th>Isya</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-jadwal">
-            <tr><td colspan="9" style="text-align:center; padding:20px;">Memuat jadwal salat...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </main>
+      bulanList.forEach(function (nama, i) {
+        var opt = new Option(nama, i + 1);
+        if (i === now.getMonth()) opt.selected = true;
+        elBulan.add(opt);
+      });
 
-    <div class="back-wrap">
-      <a href="index.html" class="btn-back">&larr; Kembali ke Beranda InfoUmmat</a>
-    </div>
+      for (var t = now.getFullYear() - 1; t <= now.getFullYear() + 2; t++) {
+        var optT = new Option(t, t);
+        if (t === now.getFullYear()) optT.selected = true;
+        elTahun.add(optT);
+      }
 
-    <footer class="footer">
-      &copy; 2026 InfoUmmat &bull; Catatan Informasi Mandiri &amp; Panduan Masyarakat (Bukan Situs Resmi KUA/Instansi Pemerintah)
-    </footer>
-  </div>
+      function setMsg(teks) {
+        elTbody.innerHTML = "";
+        var tr = elTbody.insertRow();
+        var td = tr.insertCell();
+        td.colSpan = 9;
+        td.style.textAlign = "center";
+        td.style.padding = "20px";
+        td.textContent = teks;
+      }
 
-  <script>
+      async function loadProvinsi() {
+        try {
+          var res = await fetch(API + "/provinsi");
+          var json = await res.json();
+          elProv.innerHTML = "";
+          (json.data || []).forEach(function (p) {
+            var opt = new Option(p, p);
+            if (p === savedProv) opt.selected = true;
+            elProv.add(opt);
+          });
+          await loadKabKota(elProv.value, savedKota);
+        } catch (e) {
+          setMsg("Gagal memuat daftar provinsi. Periksa koneksi internet.");
+        }
+      }
+
+      async function loadKabKota(prov, targetKota) {
+        try {
+          var res = await fetch(API + "/kabkota?provinsi=" + encodeURIComponent(prov));
+          var json = await res.json();
+          elKota.innerHTML = "";
+          (json.data || []).forEach(function (k) {
+            var opt = new Option(k, k);
+            if (k === targetKota) opt.selected = true;
+            elKota.add(opt);
+          });
+          await loadJadwalBulan();
+        } catch (e) {
+          setMsg("Gagal memuat daftar kabupaten/kota.");
+        }
+      }
+
+      async function loadJadwalBulan() {
+        var prov = elProv.value;
+        var kota = elKota.value;
+        var bulan = Number(elBulan.value);
+        var tahun = Number(elTahun.value);
+
+        localStorage.setItem("infoummat_prov", prov);
+        localStorage.setItem("infoummat_kota", kota);
+
+        elJudul.textContent = "Jadwal Salat " + kota + " - " + bulanList[bulan - 1] + " " + tahun;
+        elSub.textContent = "Provinsi " + prov + " • Sumber Resmi Kementerian Agama RI";
+        setMsg("Memuat jadwal salat...");
+
+        try {
+          var url = API + "?provinsi=" + encodeURIComponent(prov) + "&kabkota=" + encodeURIComponent(kota) + "&bulan=" + bulan + "&tahun=" + tahun;
+          var res = await fetch(url);
+          var json = await res.json();
+          var jadwal = (json.data && json.data.jadwal) ? json.data.jadwal : [];
+
+          if (!jadwal.length) {
+            setMsg("Data jadwal tidak tersedia untuk periode ini.");
+            return;
+          }
+
+          elTbody.innerHTML = "";
+          var isBulanIni = (bulan === now.getMonth() + 1) && (tahun === now.getFullYear());
+          var tglHariIni = now.getDate();
+
+          jadwal.forEach(function (item) {
+            var tglNum = Number(item.tanggal);
+            var dt = new Date(tahun, bulan - 1, tglNum);
+            var namaHari = hariList[dt.getDay()];
+            var isToday = isBulanIni && (tglNum === tglHariIni);
+
+            var tr = elTbody.insertRow();
+            if (isToday) tr.className = "today-row";
+
+            var tdTgl = tr.insertCell();
+            tdTgl.textContent = namaHari + ", " + tglNum + " " + bulanList[bulan - 1].slice(0, 3) + " ";
+            if (isToday) {
+              var badge = document.createElement("span");
+              badge.className = "today-badge";
+              badge.textContent = "Hari Ini";
+              tdTgl.appendChild(badge);
+            }
+
+            var kolom = [item.imsak, item.subuh, item.terbit, item.dhuha, item.dzuhur, item.ashar, item.maghrib, item.isya];
+            kolom.forEach(function (jam, idx) {
+              var td = tr.insertCell();
+              if (idx >= 4) {
+                var b = document.createElement("strong");
+                b.textContent = jam || "-";
+                td.appendChild(b);
+              } else {
+                td.textContent = jam || "-";
+              }
+            });
+          });
+        } catch (e) {
+          setMsg("Terjadi kesalahan saat memuat jadwal salat.");
+        }
+      }
+
+      elProv.addEventListener("change", function () { loadKabKota(elProv.value, ""); });
+      elKota.addEventListener("change", loadJadwalBulan);
+      elBulan.addEventListener("change", loadJadwalBulan);
+      elTahun.addEventListener("change", loadJadwalBulan);
+
+      loadProvinsi();
+    })();
+  </script>
     (function () {
       const API_BASE = "https://equran.id";
       const elProv = document.getElementById("f-provinsi");
