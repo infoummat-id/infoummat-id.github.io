@@ -419,16 +419,25 @@
       0%   { transform: translateX(0); }
       100% { transform: translateX(-100%); }
     }
-    /* ANIMASI PUTAR SANTAI LOGO IU */
+       /* ANIMASI PUTAR KOIN KANAN-KIRI & WARNA HURUF IU */
     .brand-badge {
-      animation: putarSantai 8s ease-in-out infinite;
+      animation: putarKoinIU 7s ease-in-out infinite;
     }
 
-    @keyframes putarSantai {
-      0%, 65% { transform: rotate(0deg); }
-      100%    { transform: rotate(360deg); }
+    @keyframes putarKoinIU {
+      0%, 55% {
+        transform: perspective(160px) rotateY(0deg);
+        color: #052e22;
+      }
+      78% {
+        transform: perspective(160px) rotateY(180deg);
+        color: #ffffff;
+      }
+      100% {
+        transform: perspective(160px) rotateY(360deg);
+        color: #ffffff;
+      }
     }
-
   </style>
 
 </head>
