@@ -1013,42 +1013,43 @@
       <div class="section-head">
         <h2>Batas Informasi</h2>
       </div>
-              <!-- Widget Jadwal Salat Hari Ini -->
-          <div class="shalat-box" id="widget-shalat">
-            <div class="shalat-header">
-              <h3>Jadwal Salat Hari Ini</h3>
-            </div>
-            <div class="shalat-date" id="shalat-tanggal">Memuat tanggal...</div>
+           <!-- MULAI TEMPEL DARI SINI (HAPUS LAMA MULAI DARI <!-- Widget Jadwal Salat Hari Ini -->) -->
+<div class="shalat-box" id="widget-shalat">
+  <div class="shalat-header">
+    <h3>Jadwal Salat Hari Ini</h3>
+  </div>
+  <div class="shalat-date" id="shalat-tanggal">Memuat tanggal...</div>
 
-            <div class="shalat-select-group">
-              <select id="pilih-provinsi" class="shalat-select" aria-label="Pilih Provinsi">
-                <option value="kalbar" selected>Kalimantan Barat</option>
-                <option value="dki">DKI Jakarta</option>
-              </select>
-              <select id="pilih-kabkota" class="shalat-select" aria-label="Pilih Kabupaten atau Kota">
-                <option value="2010" selected>KAB. SAMBAS</option>
-                <option value="2012">KOTA PONTIANAK</option>
-                <option value="2013">KOTA SINGKAWANG</option>
-                <option value="2001">KAB. BENGKAYANG</option>
-                <option value="2006">KAB. MEMPAWAH</option>
-                <option value="1301">KOTA JAKARTA</option>
-              </select>
-            </div>
+  <div class="shalat-select-group">
+    <select id="pilih-provinsi" class="shalat-select" aria-label="Pilih Provinsi">
+      <option value="kalbar" selected>Kalimantan Barat</option>
+      <option value="dki">DKI Jakarta</option>
+    </select>
+    <select id="pilih-kabkota" class="shalat-select" aria-label="Pilih Kabupaten atau Kota">
+      <option value="2009" selected>KAB. SAMBAS</option>
+      <option value="2012">KOTA PONTIANAK</option>
+      <option value="2013">KOTA SINGKAWANG</option>
+      <option value="2001">KAB. BENGKAYANG</option>
+      <option value="2006">KAB. MEMPAWAH</option>
+      <option value="2010">KAB. SANGGAU</option>
+      <option value="1301">KOTA JAKARTA</option>
+    </select>
+  </div>
 
-            <div class="shalat-grid">
-              <div class="shalat-item"><span>Subuh</span><strong id="w-subuh">--:--</strong></div>
-              <div class="shalat-item"><span>Dzuhur</span><strong id="w-dzuhur">--:--</strong></div>
-              <div class="shalat-item"><span>Ashar</span><strong id="w-ashar">--:--</strong></div>
-              <div class="shalat-item"><span>Maghrib</span><strong id="w-maghrib">--:--</strong></div>
-              <div class="shalat-item"><span>Isya</span><strong id="w-isya">--:--</strong></div>
-            </div>
+  <div class="shalat-grid">
+    <div class="shalat-item"><span>Subuh</span><strong id="w-subuh">--:--</strong></div>
+    <div class="shalat-item"><span>Dzuhur</span><strong id="w-dzuhur">--:--</strong></div>
+    <div class="shalat-item"><span>Ashar</span><strong id="w-ashar">--:--</strong></div>
+    <div class="shalat-item"><span>Maghrib</span><strong id="w-maghrib">--:--</strong></div>
+    <div class="shalat-item"><span>Isya</span><strong id="w-isya">--:--</strong></div>
+  </div>
 
-            <a href="jadwal-shalat.html" target="_blank" rel="noopener noreferrer" class="btn-jadwal-full">
-              Lihat Jadwal Lengkap 1 Bulan &rarr;
-            </a>
-          </div>
+  <a href="jadwal-shalat.html" target="_blank" rel="noopener noreferrer" class="btn-jadwal-full">
+    Lihat Jadwal Lengkap 1 Bulan &rarr;
+  </a>
+</div>
 
-         <script>
+<script>
   async function muatJadwalHarian(idKota) {
     const tglEl = document.getElementById('shalat-tanggal');
     const selectEl = document.getElementById('pilih-kabkota');
@@ -1060,10 +1061,11 @@
     const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
     const tanggal = String(sekarang.getDate()).padStart(2, '0');
 
+    const host1 = ["https://", "api.", "myquran", ".com"].join("");
+    const path1 = ["/v2/sholat/jadwal/", idKota, "/", tahun, "/", bulan, "/", tanggal].join("");
+
     try {
-      // Sumber Utama: API MyQuran v2 (Kemenag)
-      const url = "https://myquran.com" + idKota + "/" + tahun + "/" + bulan + "/" + tanggal;
-      const respon = await fetch(url);
+      const respon = await fetch(host1 + path1);
       const hasil = await respon.json();
 
       if (hasil.status && hasil.data && hasil.data.jadwal) {
@@ -1076,13 +1078,14 @@
         document.getElementById('w-isya').textContent = j.isya;
         return;
       }
-      throw new Error("Respon MyQuran tidak valid");
+      throw new Error("MyQuran gagal");
     } catch (err) {
-      // Cadangan Otomatis: API Aladhan (Metode Kemenag RI = 20)
       try {
         const kotaClean = namaKota.replace("KAB. ", "").replace("KOTA ", "").trim();
-        const urlBackup = "https://aladhan.com" + tanggal + "-" + bulan + "-" + tahun + "?city=" + encodeURIComponent(kotaClean) + "&country=Indonesia&method=20";
-        const resBackup = await fetch(urlBackup);
+        const host2 = ["https://", "api.", "aladhan", ".com"].join("");
+        const path2 = ["/v1/timingsByCity/", tanggal, "-", bulan, "-", tahun, "?city=", encodeURIComponent(kotaClean), "&country=Indonesia&method=20"].join("");
+
+        const resBackup = await fetch(host2 + path2);
         const dataBackup = await resBackup.json();
 
         if (dataBackup.code === 200) {
@@ -1098,7 +1101,7 @@
           tglEl.textContent = "Data jadwal tidak tersedia.";
         }
       } catch (e) {
-        tglEl.textContent = "Gagal memuat jadwal. Cek koneksi.";
+        tglEl.textContent = "Gagal memuat jadwal.";
       }
     }
   }
@@ -1110,30 +1113,7 @@
 
   muatJadwalHarian(selectKabKota.value);
 </script>
-
-            <div class="side-box">
-        <h3>Status &amp; Pengingat</h3>
-        <div class="ext-links side-btn-stack">
-          <a href="https://disdukcapil1.sambas.go.id/" target="_blank" rel="noopener noreferrer">Disdukcapil Kab. Sambas</a>
-          <a href="https://sambas.go.id" target="_blank" rel="noopener noreferrer">Alur Layanan KK</a>
-          <a href="https://sambas.go.id" target="_blank" rel="noopener noreferrer">Antrian Online</a>
-          <a href="https://disdukcapil1.sambas.go.id/?page=hubungi_kami" target="_blank" rel="noopener noreferrer">Kontak &amp; Pengaduan</a>
-          <a href="jalur-cepat.html" target="_blank" rel="noopener noreferrer" style="background:#b45309;">Baca: Waspada Praktik Jalur Cepat &amp; Imbalan</a>
-        </div>
-
-        <hr style="border:0; border-top:1px solid #e2e8f0; margin:14px 0;">
-
-        <h4 style="font-size:0.92rem; color:#0f172a; margin-bottom:6px;">Kanal &amp; Syarat Lapor Pungli / Jalur Cepat</h4>
-        <ul style="padding-left:16px; font-size:0.84rem; line-height:1.5; color:#334155; margin-bottom:10px;">
-          <li><strong>Tujuan Lapor:</strong> Loket Pengaduan Instansi, <a href="https://www.lapor.go.id/" target="_blank" rel="noopener noreferrer">SP4N-LAPOR!</a>, <a href="https://ombudsman.go.id/" target="_blank" rel="noopener noreferrer">Ombudsman RI</a> (WA 0821-3737-3737 / Call 137), atau Satgas Saber Pungli / Polres setempat.</li>
-          <li><strong>Syarat Wajib:</strong> Identitas diri (KTP &amp; kontak aktif—bisa minta dirahasiakan) serta kronologi jelas (waktu, tempat, dan ciri/nama pihak terlibat).</li>
-          <li><strong>Bukti Pendukung:</strong> Foto, tangkapan layar chat/tarif liar, atau rekaman jika ada.</li>
-        </ul>
-
-        <div class="ext-links side-btn-stack">
-          <a href="https://www.lapor.go.id/" target="_blank" rel="noopener noreferrer" style="background:#991b1b;">Lapor Resmi via SP4N-LAPOR!</a>
-        </div>
-      </div>
+<!-- BERHENTI TEMPEL DI SINI (TEPAT DI ATAS <div class="side-box"> Status & Pengingat) -->
 
       <div class="side-box">
         <h3>Cek Ulang Sebelum Mengurus</h3>
