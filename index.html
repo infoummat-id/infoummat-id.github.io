@@ -1048,42 +1048,68 @@
             </a>
           </div>
 
-          <script>
-            async function muatJadwalHarian(idKota) {
-              const tglEl = document.getElementById('shalat-tanggal');
-              try {
-                const sekarang = new Date();
-                const tahun = sekarang.getFullYear();
-                const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
-                const tanggal = String(sekarang.getDate()).padStart(2, '0');
+         <script>
+  async function muatJadwalHarian(idKota) {
+    const tglEl = document.getElementById('shalat-tanggal');
+    const selectEl = document.getElementById('pilih-kabkota');
+    const namaKota = selectEl.options[selectEl.selectedIndex].text;
+    tglEl.textContent = "Memuat tanggal...";
 
-                const url = `https://myquran.com{idKota}/${tahun}/${bulan}/${tanggal}`;
-                const respon = await fetch(url);
-                const hasil = await respon.json();
+    const sekarang = new Date();
+    const tahun = sekarang.getFullYear();
+    const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
+    const tanggal = String(sekarang.getDate()).padStart(2, '0');
 
-                if (hasil.status && hasil.data && hasil.data.jadwal) {
-                  const j = hasil.data.jadwal;
-                  tglEl.textContent = j.tanggal;
-                  document.getElementById('w-subuh').textContent = j.subuh;
-                  document.getElementById('w-dzuhur').textContent = j.dzuhur;
-                  document.getElementById('w-ashar').textContent = j.ashar;
-                  document.getElementById('w-maghrib').textContent = j.maghrib;
-                  document.getElementById('w-isya').textContent = j.isya;
-                } else {
-                  tglEl.textContent = "Data jadwal tidak ditemukan.";
-                }
-              } catch (error) {
-                tglEl.textContent = "Gagal memuat jadwal.";
-              }
-            }
+    try {
+      // Sumber Utama: API MyQuran v2 (Kemenag)
+      const url = "https://myquran.com" + idKota + "/" + tahun + "/" + bulan + "/" + tanggal;
+      const respon = await fetch(url);
+      const hasil = await respon.json();
 
-            const selectKabKota = document.getElementById('pilih-kabkota');
-            selectKabKota.addEventListener('change', function() {
-              muatJadwalHarian(this.value);
-            });
+      if (hasil.status && hasil.data && hasil.data.jadwal) {
+        const j = hasil.data.jadwal;
+        tglEl.textContent = j.tanggal;
+        document.getElementById('w-subuh').textContent = j.subuh;
+        document.getElementById('w-dzuhur').textContent = j.dzuhur;
+        document.getElementById('w-ashar').textContent = j.ashar;
+        document.getElementById('w-maghrib').textContent = j.maghrib;
+        document.getElementById('w-isya').textContent = j.isya;
+        return;
+      }
+      throw new Error("Respon MyQuran tidak valid");
+    } catch (err) {
+      // Cadangan Otomatis: API Aladhan (Metode Kemenag RI = 20)
+      try {
+        const kotaClean = namaKota.replace("KAB. ", "").replace("KOTA ", "").trim();
+        const urlBackup = "https://aladhan.com" + tanggal + "-" + bulan + "-" + tahun + "?city=" + encodeURIComponent(kotaClean) + "&country=Indonesia&method=20";
+        const resBackup = await fetch(urlBackup);
+        const dataBackup = await resBackup.json();
 
-            muatJadwalHarian(selectKabKota.value);
-          </script>
+        if (dataBackup.code === 200) {
+          const t = dataBackup.data.timings;
+          const opsiTgl = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+          tglEl.textContent = sekarang.toLocaleDateString('id-ID', opsiTgl);
+          document.getElementById('w-subuh').textContent = t.Fajr.substring(0, 5);
+          document.getElementById('w-dzuhur').textContent = t.Dhuhr.substring(0, 5);
+          document.getElementById('w-ashar').textContent = t.Asr.substring(0, 5);
+          document.getElementById('w-maghrib').textContent = t.Maghrib.substring(0, 5);
+          document.getElementById('w-isya').textContent = t.Isha.substring(0, 5);
+        } else {
+          tglEl.textContent = "Data jadwal tidak tersedia.";
+        }
+      } catch (e) {
+        tglEl.textContent = "Gagal memuat jadwal. Cek koneksi.";
+      }
+    }
+  }
+
+  const selectKabKota = document.getElementById('pilih-kabkota');
+  selectKabKota.addEventListener('change', function() {
+    muatJadwalHarian(this.value);
+  });
+
+  muatJadwalHarian(selectKabKota.value);
+</script>
 
             <div class="side-box">
         <h3>Status &amp; Pengingat</h3>
