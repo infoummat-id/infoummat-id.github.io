@@ -55,55 +55,88 @@
     </div>
   </div>
 
-  <script>
-    async function muatJadwalBulanan(idKota) {
-      const tbody = document.getElementById('tabel-jadwal');
-      const infoBulan = document.getElementById('info-bulan');
-      tbody.innerHTML = '<tr><td colspan="7">Sedang mengambil data...</td></tr>';
+ <script>
+  async function muatJadwalBulanan(idKota) {
+    const tbody = document.getElementById('tabel-jadwal');
+    const infoBulan = document.getElementById('info-bulan');
+    const selectEl = document.getElementById('kota-bulanan');
+    const namaKota = selectEl.options[selectEl.selectedIndex].text;
+    tbody.innerHTML = '<tr><td colspan="7">Sedang mengambil data...</td></tr>';
 
+    const sekarang = new Date();
+    const tahun = sekarang.getFullYear();
+    const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
+    const tglHariIni = String(sekarang.getDate()).padStart(2, '0');
+    const kodeHariIni = tahun + "-" + bulan + "-" + tglHariIni;
+
+    try {
+      // Sumber Utama: API MyQuran v2 (Kemenag)
+      const url = "https://myquran.com" + idKota + "/" + tahun + "/" + bulan;
+      const respon = await fetch(url);
+      const hasil = await respon.json();
+
+      if (hasil.status && hasil.data && hasil.data.jadwal) {
+        infoBulan.textContent = hasil.data.lokasi + " - Bulan " + bulan + "/" + tahun;
+        tbody.innerHTML = '';
+
+        hasil.data.jadwal.forEach(item => {
+          const tr = document.createElement('tr');
+          if (item.date === kodeHariIni) tr.className = 'hari-ini';
+          tr.innerHTML =
+            '<td style="text-align:left; white-space:nowrap;">' + item.tanggal + '</td>' +
+            '<td>' + item.imsak + '</td>' +
+            '<td>' + item.subuh + '</td>' +
+            '<td>' + item.dzuhur + '</td>' +
+            '<td>' + item.ashar + '</td>' +
+            '<td>' + item.maghrib + '</td>' +
+            '<td>' + item.isya + '</td>';
+          tbody.appendChild(tr);
+        });
+        return;
+      }
+      throw new Error("Respon MyQuran tidak valid");
+    } catch (e) {
+      // Cadangan Otomatis: API Aladhan (Metode Kemenag RI = 20)
       try {
-        const sekarang = new Date();
-        const tahun = sekarang.getFullYear();
-        const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
-        const tglHariIni = String(sekarang.getDate()).padStart(2, '0');
-        const kodeHariIni = `${tahun}-${bulan}-${tglHariIni}`;
+        const kotaClean = namaKota.replace("KAB. ", "").replace("KOTA ", "").replace(/\(.*\)/, "").trim();
+        const urlBackup = "https://aladhan.com" + tahun + "/" + Number(bulan) + "?city=" + encodeURIComponent(kotaClean) + "&country=Indonesia&method=20";
+        const resBackup = await fetch(urlBackup);
+        const dataBackup = await resBackup.json();
 
-        const url = `https://myquran.com{idKota}/${tahun}/${bulan}`;
-        const respon = await fetch(url);
-        const hasil = await respon.json();
-
-        if (hasil.status && hasil.data && hasil.data.jadwal) {
-          infoBulan.textContent = `${hasil.data.lokasi} - Bulan ${bulan}/${tahun}`;
+        if (dataBackup.code === 200) {
+          infoBulan.textContent = namaKota + " - Bulan " + bulan + "/" + tahun;
           tbody.innerHTML = '';
 
-          hasil.data.jadwal.forEach(item => {
+          dataBackup.data.forEach(item => {
+            const t = item.timings;
+            const d = item.date.gregorian;
             const tr = document.createElement('tr');
-            if (item.date === kodeHariIni) {
-              tr.className = 'hari-ini';
-            }
-            tr.innerHTML = `
-              <td style="text-align:left; white-space:nowrap;">${item.tanggal}</td>
-              <td>${item.imsak}</td>
-              <td>${item.subuh}</td>
-              <td>${item.dzuhur}</td>
-              <td>${item.ashar}</td>
-              <td>${item.maghrib}</td>
-              <td>${item.isya}</td>
-            `;
+            if (Number(d.day) === Number(tglHariIni)) tr.className = 'hari-ini';
+            tr.innerHTML =
+              '<td style="text-align:left; white-space:nowrap;">' + d.day + '-' + bulan + '-' + tahun + '</td>' +
+              '<td>' + t.Imsak.substring(0, 5) + '</td>' +
+              '<td>' + t.Fajr.substring(0, 5) + '</td>' +
+              '<td>' + t.Dhuhr.substring(0, 5) + '</td>' +
+              '<td>' + t.Asr.substring(0, 5) + '</td>' +
+              '<td>' + t.Maghrib.substring(0, 5) + '</td>' +
+              '<td>' + t.Isha.substring(0, 5) + '</td>';
             tbody.appendChild(tr);
           });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="7">Data jadwal tidak ditemukan.</td></tr>';
         }
-      } catch (e) {
+      } catch (err2) {
         tbody.innerHTML = '<tr><td colspan="7">Gagal memuat data jadwal.</td></tr>';
       }
     }
+  }
 
-    const selectBulanan = document.getElementById('kota-bulanan');
-    selectBulanan.addEventListener('change', function() {
-      muatJadwalBulanan(this.value);
-    });
+  const selectBulanan = document.getElementById('kota-bulanan');
+  selectBulanan.addEventListener('change', function() {
+    muatJadwalBulanan(this.value);
+  });
 
-    muatJadwalBulanan(selectBulanan.value);
-  </script>
+  muatJadwalBulanan(selectBulanan.value);
+</script>
 </body>
 </html>
