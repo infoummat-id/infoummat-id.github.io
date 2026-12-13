@@ -1067,6 +1067,77 @@
       <p class="copy">&copy; 2026 InfoUmmat — Portal Literasi &amp; Informasi Keumatan.</p>
     </div>
   </footer>
+  <script>
+    (function () {
+      const API_BASE = "https://equran.id/api/v2/shalat";
+      const elProv = document.getElementById("pilih-provinsi");
+      const elKota = document.getElementById("pilih-kabkota");
+      const elTgl = document.getElementById("shalat-tanggal");
+
+      const now = new Date();
+      const hariList = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const bulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      elTgl.textContent = `${hariList[now.getDay()]}, ${now.getDate()} ${bulanList[now.getMonth()]} ${now.getFullYear()}`;
+
+      let savedProv = localStorage.getItem("infoummat_prov") || "Kalimantan Barat";
+      let savedKota = localStorage.getItem("infoummat_kota") || "Kab. Sambas";
+
+      async function loadProvinsi() {
+        try {
+          const res = await fetch(`${API_BASE}/provinsi`);
+          const json = await res.json();
+          const list = json.data || [];
+          elProv.innerHTML = list.map(p => `<option value="${p}" ${p === savedProv ? "selected" : ""}>${p}</option>`).join("");
+          await loadKabKota(elProv.value, savedKota);
+        } catch (e) {
+          elTgl.textContent = "Gagal memuat daftar wilayah";
+        }
+      }
+
+      async function loadKabKota(prov, targetKota) {
+        try {
+          const res = await fetch(`${API_BASE}/kabkota?provinsi=${encodeURIComponent(prov)}`);
+          const json = await res.json();
+          const list = json.data || [];
+          elKota.innerHTML = list.map(k => `<option value="${k}" ${k === targetKota ? "selected" : ""}>${k}</option>`).join("");
+          await loadJadwalHariIni(prov, elKota.value);
+        } catch (e) {
+          elTgl.textContent = "Gagal memuat kota";
+        }
+      }
+
+      async function loadJadwalHariIni(prov, kota) {
+        try {
+          localStorage.setItem("infoummat_prov", prov);
+          localStorage.setItem("infoummat_kota", kota);
+
+          const bulan = now.getMonth() + 1;
+          const tahun = now.getFullYear();
+          const tglHariIni = now.getDate();
+
+          const res = await fetch(`${API_BASE}?provinsi=${encodeURIComponent(prov)}&kabkota=${encodeURIComponent(kota)}&bulan=${bulan}&tahun=${tahun}`);
+          const json = await res.json();
+          const jadwalBulan = (json.data && json.data.jadwal) ? json.data.jadwal : [];
+          const hariIni = jadwalBulan.find(item => Number(item.tanggal) === tglHariIni) || jadwalBulan[0];
+
+          if (hariIni) {
+            document.getElementById("w-subuh").textContent = hariIni.subuh || "--:--";
+            document.getElementById("w-dzuhur").textContent = hariIni.dzuhur || "--:--";
+            document.getElementById("w-ashar").textContent = hariIni.ashar || "--:--";
+            document.getElementById("w-maghrib").textContent = hariIni.maghrib || "--:--";
+            document.getElementById("w-isya").textContent = hariIni.isya || "--:--";
+          }
+        } catch (e) {
+          console.error("Gagal memuat jadwal salat:", e);
+        }
+      }
+
+      elProv.addEventListener("change", () => loadKabKota(elProv.value, ""));
+      elKota.addEventListener("change", () => loadJadwalHariIni(elProv.value, elKota.value));
+
+      loadProvinsi();
+    })();
+  </script>
 
 </body>
 </html>
