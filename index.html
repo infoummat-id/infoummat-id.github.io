@@ -419,6 +419,15 @@
       0%   { transform: translateX(0); }
       100% { transform: translateX(-100%); }
     }
+    /* ANIMASI PUTAR SANTAI LOGO IU */
+    .brand-badge {
+      animation: putarSantai 8s ease-in-out infinite;
+    }
+
+    @keyframes putarSantai {
+      0%, 65% { transform: rotate(0deg); }
+      100%    { transform: rotate(360deg); }
+    }
 
   </style>
 
