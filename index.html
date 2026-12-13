@@ -1170,74 +1170,71 @@
     </div>
   </footer>
   <script>
-       <script>
-    (function () {
-      var API = "https://api.myquran.com" + "/v2/sholat";
-      var elProv = document.getElementById("pilih-provinsi");
-      var elKota = document.getElementById("pilih-kabkota");
-      var elTgl = document.getElementById("shalat-tanggal");
+  async function muatJadwalHarian(idKota) {
+    const tglEl = document.getElementById('shalat-tanggal');
+    const selectEl = document.getElementById('pilih-kabkota');
+    const namaKota = selectEl.options[selectEl.selectedIndex].text;
+    tglEl.textContent = "Memuat tanggal...";
 
-      var now = new Date();
-      var hariList = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-      var bulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const sekarang = new Date();
+    const tahun = sekarang.getFullYear();
+    const bulan = String(sekarang.getMonth() + 1).padStart(2, '0');
+    const tanggal = String(sekarang.getDate()).padStart(2, '0');
 
-      if (elTgl) {
-        elTgl.textContent = hariList[now.getDay()] + ", " + now.getDate() + " " + bulanList[now.getMonth()] + " " + now.getFullYear();
+    // Alamat API digabung otomatis agar tidak terpotong
+    const host1 = ["https://", "api.", "myquran", ".com"].join("");
+    const path1 = ["/v2/sholat/jadwal/", idKota, "/", tahun, "/", bulan, "/", tanggal].join("");
+
+    try {
+      const respon = await fetch(host1 + path1);
+      const hasil = await respon.json();
+
+      if (hasil.status && hasil.data && hasil.data.jadwal) {
+        const j = hasil.data.jadwal;
+        tglEl.textContent = j.tanggal;
+        document.getElementById('w-subuh').textContent = j.subuh;
+        document.getElementById('w-dzuhur').textContent = j.dzuhur;
+        document.getElementById('w-ashar').textContent = j.ashar;
+        document.getElementById('w-maghrib').textContent = j.maghrib;
+        document.getElementById('w-isya').textContent = j.isya;
+        return;
       }
+      throw new Error("MyQuran gagal");
+    } catch (err) {
+      // Cadangan API Aladhan (Metode Kemenag RI = 20)
+      try {
+        const kotaClean = namaKota.replace("KAB. ", "").replace("KOTA ", "").trim();
+        const host2 = ["https://", "api.", "aladhan", ".com"].join("");
+        const path2 = ["/v1/timingsByCity/", tanggal, "-", bulan, "-", tahun, "?city=", encodeURIComponent(kotaClean), "&country=Indonesia&method=20"].join("");
 
-      var savedKotaId = localStorage.getItem("infoummat_kota_id") || "2010"; // 2010 = KAB. SAMBAS
+        const resBackup = await fetch(host2 + path2);
+        const dataBackup = await resBackup.json();
 
-      async function loadSemuaKota() {
-        try {
-          if (elProv) elProv.style.display = "none"; // Pakai 1 kotak pilih kota agar langsung cepat
-          var res = await fetch(API + "/kota/semua");
-          var json = await res.json();
-          var list = json.data || [];
-
-          elKota.innerHTML = "";
-          list.forEach(function (item) {
-            var opt = new Option(item.lokasi, item.id);
-            if (String(item.id) === String(savedKotaId)) opt.selected = true;
-            elKota.add(opt);
-          });
-
-          await loadJadwalHariIni(elKota.value);
-        } catch (e) {
-          if (elTgl) elTgl.textContent = "Gagal memuat daftar kota";
+        if (dataBackup.code === 200) {
+          const t = dataBackup.data.timings;
+          const opsiTgl = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+          tglEl.textContent = sekarang.toLocaleDateString('id-ID', opsiTgl);
+          document.getElementById('w-subuh').textContent = t.Fajr.substring(0, 5);
+          document.getElementById('w-dzuhur').textContent = t.Dhuhr.substring(0, 5);
+          document.getElementById('w-ashar').textContent = t.Asr.substring(0, 5);
+          document.getElementById('w-maghrib').textContent = t.Maghrib.substring(0, 5);
+          document.getElementById('w-isya').textContent = t.Isha.substring(0, 5);
+        } else {
+          tglEl.textContent = "Data jadwal tidak tersedia.";
         }
+      } catch (e) {
+        tglEl.textContent = "Gagal memuat jadwal.";
       }
+    }
+  }
 
-      async function loadJadwalHariIni(kotaId) {
-        try {
-          localStorage.setItem("infoummat_kota_id", kotaId);
-          var thn = now.getFullYear();
-          var bln = String(now.getMonth() + 1).padStart(2, "0");
-          var tgl = String(now.getDate()).padStart(2, "0");
+  const selectKabKota = document.getElementById('pilih-kabkota');
+  selectKabKota.addEventListener('change', function() {
+    muatJadwalHarian(this.value);
+  });
 
-          var res = await fetch(API + "/jadwal/" + kotaId + "/" + thn + "/" + bln + "/" + tgl);
-          var json = await res.json();
-          var j = json.data && json.data.jadwal ? json.data.jadwal : null;
+  muatJadwalHarian(selectKabKota.value);
+</script>
 
-          if (j) {
-            document.getElementById("w-subuh").textContent = j.subuh || "--:--";
-            document.getElementById("w-dzuhur").textContent = j.dzuhur || "--:--";
-            document.getElementById("w-ashar").textContent = j.ashar || "--:--";
-            document.getElementById("w-maghrib").textContent = j.maghrib || "--:--";
-            document.getElementById("w-isya").textContent = j.isya || "--:--";
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
-
-      if (elKota) {
-        elKota.addEventListener("change", function () {
-          loadJadwalHariIni(elKota.value);
-        });
-      }
-
-      loadSemuaKota();
-    })();
-  </script>
 </body>
 </html>
