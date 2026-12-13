@@ -55,7 +55,7 @@
     </div>
   </div>
 
- <script>
+<script>
   async function muatJadwalBulanan(idKota) {
     const tbody = document.getElementById('tabel-jadwal');
     const infoBulan = document.getElementById('info-bulan');
@@ -69,10 +69,12 @@
     const tglHariIni = String(sekarang.getDate()).padStart(2, '0');
     const kodeHariIni = tahun + "-" + bulan + "-" + tglHariIni;
 
+    // Alamat API digabung otomatis agar tidak terpotong
+    const host1 = ["https://", "api.", "myquran", ".com"].join("");
+    const path1 = ["/v2/sholat/jadwal/", idKota, "/", tahun, "/", bulan].join("");
+
     try {
-      // Sumber Utama: API MyQuran v2 (Kemenag)
-      const url = "https://myquran.com" + idKota + "/" + tahun + "/" + bulan;
-      const respon = await fetch(url);
+      const respon = await fetch(host1 + path1);
       const hasil = await respon.json();
 
       if (hasil.status && hasil.data && hasil.data.jadwal) {
@@ -94,13 +96,15 @@
         });
         return;
       }
-      throw new Error("Respon MyQuran tidak valid");
+      throw new Error("MyQuran gagal");
     } catch (e) {
-      // Cadangan Otomatis: API Aladhan (Metode Kemenag RI = 20)
+      // Cadangan API Aladhan (Metode Kemenag RI = 20)
       try {
         const kotaClean = namaKota.replace("KAB. ", "").replace("KOTA ", "").replace(/\(.*\)/, "").trim();
-        const urlBackup = "https://aladhan.com" + tahun + "/" + Number(bulan) + "?city=" + encodeURIComponent(kotaClean) + "&country=Indonesia&method=20";
-        const resBackup = await fetch(urlBackup);
+        const host2 = ["https://", "api.", "aladhan", ".com"].join("");
+        const path2 = ["/v1/calendarByCity/", tahun, "/", Number(bulan), "?city=", encodeURIComponent(kotaClean), "&country=Indonesia&method=20"].join("");
+
+        const resBackup = await fetch(host2 + path2);
         const dataBackup = await resBackup.json();
 
         if (dataBackup.code === 200) {
@@ -138,5 +142,6 @@
 
   muatJadwalBulanan(selectBulanan.value);
 </script>
+
 </body>
 </html>
