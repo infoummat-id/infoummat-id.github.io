@@ -521,6 +521,99 @@
     .disclaimer-box strong {
       color: #b45309 !important;
     }
+    /* Widget Jadwal Salat Kolom Kanan */
+    .shalat-box {
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+      border: 1px solid #bbf7d0;
+      border-top: 4px solid #165b33;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .shalat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .shalat-header h3 {
+      margin: 0 !important;
+      font-size: 1rem;
+      color: #165b33;
+    }
+
+    .shalat-date {
+      font-size: 0.8rem;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+
+    .shalat-select-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .shalat-select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.84rem;
+      background-color: #ffffff;
+      color: #1e293b;
+    }
+
+    .shalat-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .shalat-item {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 2px;
+    }
+
+    .shalat-item span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .shalat-item strong {
+      display: block;
+      font-size: 0.82rem;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .btn-jadwal-full {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background-color: #165b33;
+      color: #ffffff !important;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-jadwal-full:hover {
+      opacity: 0.9;
+    }
 
   </style>
 
