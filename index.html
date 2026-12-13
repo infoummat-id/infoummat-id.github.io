@@ -394,6 +394,32 @@
       .main-layout { grid-template-columns: 1fr; }
       .main-layout > :nth-child(2) { position: static; }
     }
+           .running-bar {
+      width: 100%;
+      background: #071914;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.28);
+      color: #a7f3d0;
+      font-size: 0.84rem;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 7px 0;
+    }
+
+    .running-marquee {
+      display: inline-block;
+      padding-left: 100%;
+      animation: jalanTeks 26s linear infinite;
+    }
+
+    .running-bar:hover .running-marquee {
+      animation-play-state: paused;
+    }
+
+    @keyframes jalanTeks {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
   </style>
 
 </head>
