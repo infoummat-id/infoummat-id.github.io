@@ -5,55 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>InfoUmmat — Catatan Mandiri Persiapan Berkas</title>
    <meta name="google-site-verification" content="X7nr6ERCfzfsI4mYVIHCUe6L-Zv-kq1aWjbH7sM_KJE" />
-    <link rel="icon" type="image/png" href="logo-infoummat.png">
+        <link rel="icon" type="image/png" href="logo-infoummat.png">
+    <style>
       /* ORNAMEN GEOMETRIS ISLAM (GAMBAR ASLI REPO) */
-    .hero {
-      position: relative;
-      overflow: hidden;
-    }
+      .hero {
+        position: relative;
+        overflow: hidden;
+      }
 
-    .hero .wrap {
-      position: relative;
-      z-index: 2;
-    }
+      .hero .wrap {
+        position: relative;
+        z-index: 2;
+      }
 
-    .hero::before,
-    .hero::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 240px;
-      pointer-events: none;
-      opacity: 0.32;
-      background-image: url("ornamen-geometris-islam.png");
-      background-repeat: repeat-y;
-      background-size: 100% auto;
-      background-position: center top;
-    }
-
-    .hero::before {
-      left: 0;
-      -webkit-mask-image: linear-gradient(to right, #000 35%, transparent 100%);
-      mask-image: linear-gradient(to right, #000 35%, transparent 100%);
-    }
-
-    .hero::after {
-      right: 0;
-      transform: scaleX(-1);
-      -webkit-mask-image: linear-gradient(to right, #000 35%, transparent 100%);
-      mask-image: linear-gradient(to right, #000 35%, transparent 100%);
-    }
-
-    @media (max-width: 768px) {
       .hero::before,
       .hero::after {
-        width: 110px;
-        opacity: 0.2;
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 240px;
+        pointer-events: none;
+        opacity: 0.32;
+        background-image: url("ornamen-geometris-islam.png");
+        background-repeat: repeat-y;
+        background-size: 100% auto;
+        background-position: center top;
       }
-    }
-     <style>
-    :root {
+
+      .hero::before {
+        left: 0;
+        -webkit-mask-image: linear-gradient(to right, #000 35%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 35%, transparent 100%);
+      }
+
+      .hero::after {
+        right: 0;
+        transform: scaleX(-1);
+        -webkit-mask-image: linear-gradient(to right, #000 35%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 35%, transparent 100%);
+      }
+
+      @media (max-width: 768px) {
+        .hero::before,
+        .hero::after {
+          width: 110px;
+          opacity: 0.2;
+        }
+      }
+
+      :root {
       --bg: #0b1116;
       --surface: #ffffff;
       --text: #16221d;
